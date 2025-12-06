@@ -24,6 +24,16 @@ projectsSection:
   mainHeading: Projects
   subHeading: Explore my work and contributions
 projects:
+  - sectionID: project_8
+    sectionClass: project-bg-2
+    imgSrc: ./assets/png/placeholder.png
+    imgAlt: Blog Screenshot
+    title: "Simple Blog Template: A Minimal Blog Post Format"
+    description: >
+      A clean, minimal blog post template designed for casual writing. Unlike rigid academic formats, this template lets you write naturally with just paragraphs, optional images, and headings when needed. Built with Bulma CSS for a responsive, modern look.
+    link:
+      text: Read Blog
+      href: ./blog/post-1.html
   - sectionID: project_7
     sectionClass: project-bg-1
     imgSrc: ./assets/png/rag_overview.png
