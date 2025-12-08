@@ -36,7 +36,7 @@ projects:
       Internet Raincoat is essentially a Neural content filter that reads DOM of websites, LLM classifies ALLOW or BLOCK, then reconstructs the webpage with the blocked contents removed.
     link:
       text: Read Blog
-      href: ./blog/post-1.html
+      href: ./blog/internet_raincoat.html
   - sectionID: project_7
     sectionClass: project-bg-1
     imgSrc: ./assets/png/rag_overview.png

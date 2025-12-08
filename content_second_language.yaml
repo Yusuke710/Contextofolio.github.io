@@ -36,7 +36,7 @@ projects:
       Internet Raincoatは、WebサイトのDOMを読み取り、LLMがALLOWまたはBLOCKに分類し、ブロックされたコンテンツを除去してWebページを再構築します。
     link:
       text: Read Blog
-      href: ./blog/post-1.html
+      href: ./blog/internet_raincoat.html
   - sectionID: project_7
     sectionClass: project-bg-1
     imgSrc: ./assets/png/rag_overview.png

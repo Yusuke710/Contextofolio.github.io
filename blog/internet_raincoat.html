@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>
+      Internet Raincoat: Neural Content Filter that protects you from the Rain
+      of Attention Hijacks
+    </title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg-void: #0a0a0a;
+        --bg-panel: #0f0f0f;
+        --bg-elevated: #141414;
+        --text-primary: #e0e0e0;
+        --text-secondary: #888;
+        --text-dim: #555;
+        --clean: #00ff88;
+        --clean-dim: rgba(0, 255, 136, 0.15);
+        --corrupt: #ff0055;
+        --corrupt-dim: rgba(255, 0, 85, 0.1);
+        --scan-line: rgba(255, 255, 255, 0.02);
+        --border: #222;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        font-family: "JetBrains Mono", monospace;
+        background: var(--bg-void);
+        color: var(--text-primary);
+        line-height: 1.7;
+        font-size: 15px;
+        min-height: 100vh;
+        position: relative;
+        overflow-x: hidden;
+      }
+
+      /* Scan lines overlay */
+      body::before {
+        content: "";
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: repeating-linear-gradient(
+          0deg,
+          transparent,
+          transparent 2px,
+          var(--scan-line) 2px,
+          var(--scan-line) 4px
+        );
+        pointer-events: none;
+        z-index: 1000;
+      }
+
+      /* CRT flicker effect */
+      body::after {
+        content: "";
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0);
+        pointer-events: none;
+        z-index: 999;
+        animation: flicker 0.15s infinite;
+      }
+
+      @keyframes flicker {
+        0% {
+          opacity: 0.02;
+        }
+        50% {
+          opacity: 0;
+        }
+        100% {
+          opacity: 0.02;
+        }
+      }
+
+      /* Vignette effect */
+      .vignette {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: radial-gradient(
+          ellipse at center,
+          transparent 0%,
+          transparent 60%,
+          rgba(0, 0, 0, 0.4) 100%
+        );
+        pointer-events: none;
+        z-index: 998;
+      }
+
+      /* Main container */
+      .container {
+        max-width: 800px;
+        margin: 0 auto;
+        padding: 0 2rem;
+        position: relative;
+        z-index: 1;
+      }
+
+      /* Hero Section */
+      .hero {
+        padding: 6rem 0 4rem;
+        text-align: center;
+        border-bottom: 1px solid var(--border);
+        position: relative;
+        overflow: hidden;
+      }
+
+      .hero::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: -50%;
+        width: 200%;
+        height: 100%;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          var(--corrupt-dim),
+          transparent,
+          var(--clean-dim),
+          transparent
+        );
+        animation: scan 8s linear infinite;
+      }
+
+      @keyframes scan {
+        from {
+          transform: translateX(-50%);
+        }
+        to {
+          transform: translateX(50%);
+        }
+      }
+
+      /* Glitch title */
+      .glitch-title {
+        font-family: "Space Grotesk", sans-serif;
+        font-size: clamp(2.2rem, 6vw, 3.5rem);
+        font-weight: 700;
+        color: var(--text-primary);
+        position: relative;
+        display: inline-block;
+        letter-spacing: -0.02em;
+      }
+
+      .glitch-title::before,
+      .glitch-title::after {
+        content: attr(data-text);
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+      }
+
+      .glitch-title::before {
+        color: var(--corrupt);
+        animation: glitch-1 3s infinite linear alternate-reverse;
+        clip-path: polygon(0 0, 100% 0, 100% 35%, 0 35%);
+        transform: translate(-2px, -1px);
+      }
+
+      .glitch-title::after {
+        color: var(--clean);
+        animation: glitch-2 2s infinite linear alternate-reverse;
+        clip-path: polygon(0 65%, 100% 65%, 100% 100%, 0 100%);
+        transform: translate(2px, 1px);
+      }
+
+      @keyframes glitch-1 {
+        0%,
+        85%,
+        100% {
+          transform: translate(-2px, -1px);
+        }
+        86% {
+          transform: translate(-4px, 1px);
+        }
+        88% {
+          transform: translate(4px, -2px);
+        }
+        90% {
+          transform: translate(-2px, 2px);
+        }
+      }
+
+      @keyframes glitch-2 {
+        0%,
+        80%,
+        100% {
+          transform: translate(2px, 1px);
+        }
+        82% {
+          transform: translate(3px, -1px);
+        }
+        84% {
+          transform: translate(-3px, 2px);
+        }
+        86% {
+          transform: translate(2px, -2px);
+        }
+      }
+
+      .subtitle {
+        font-size: 1.1rem;
+        color: var(--text-secondary);
+        margin-top: 1.5rem;
+        position: relative;
+      }
+
+      .subtitle::before {
+        content: "> ";
+        color: var(--clean);
+      }
+
+      /* Status indicator */
+      .status-bar {
+        display: flex;
+        justify-content: center;
+        gap: 2rem;
+        margin-top: 2rem;
+        font-size: 0.8rem;
+        color: var(--text-dim);
+      }
+
+      .status-item {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      .status-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        animation: pulse 2s infinite;
+      }
+
+      .status-dot.active {
+        background: var(--clean);
+        box-shadow: 0 0 10px var(--clean);
+      }
+
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.5;
+        }
+      }
+
+      /* Content area */
+      .content {
+        padding: 4rem 0;
+      }
+
+      .content p {
+        margin-bottom: 1.5rem;
+        color: var(--text-primary);
+      }
+
+      .content p::first-letter {
+        color: var(--clean);
+      }
+
+      /* Links */
+      a {
+        color: var(--clean);
+        text-decoration: none;
+        position: relative;
+        transition: all 0.2s ease;
+      }
+
+      a::after {
+        content: "";
+        position: absolute;
+        bottom: -2px;
+        left: 0;
+        width: 0;
+        height: 1px;
+        background: var(--clean);
+        transition: width 0.3s ease;
+      }
+
+      a:hover::after {
+        width: 100%;
+      }
+
+      a:hover {
+        text-shadow: 0 0 8px var(--clean-dim);
+      }
+
+      /* Headings */
+      h2 {
+        font-family: "Space Grotesk", sans-serif;
+        font-size: 1.8rem;
+        font-weight: 700;
+        margin: 3rem 0 1.5rem;
+        padding-bottom: 0.5rem;
+        border-bottom: 2px solid var(--border);
+        position: relative;
+        color: var(--text-primary);
+      }
+
+      h2::before {
+        content: "## ";
+        color: var(--clean);
+        font-family: "JetBrains Mono", monospace;
+      }
+
+      h2::after {
+        content: "";
+        position: absolute;
+        bottom: -2px;
+        left: 0;
+        width: 60px;
+        height: 2px;
+        background: var(--clean);
+        box-shadow: 0 0 10px var(--clean);
+      }
+
+      h3 {
+        font-family: "Space Grotesk", sans-serif;
+        font-size: 1.3rem;
+        font-weight: 500;
+        margin: 2rem 0 1rem;
+        color: var(--text-primary);
+      }
+
+      h3::before {
+        content: "### ";
+        color: var(--text-dim);
+        font-family: "JetBrains Mono", monospace;
+      }
+
+      /* Q&A blocks */
+      .qa-block {
+        background: var(--bg-panel);
+        border: 1px solid var(--border);
+        border-left: 3px solid var(--clean);
+        padding: 1.5rem;
+        margin: 2rem 0;
+        position: relative;
+      }
+
+      .qa-block::before {
+        content: "Q&A";
+        position: absolute;
+        top: -10px;
+        left: 1rem;
+        background: var(--bg-void);
+        padding: 0 0.5rem;
+        font-size: 0.7rem;
+        color: var(--clean);
+        letter-spacing: 0.1em;
+      }
+
+      .qa-block strong {
+        color: var(--clean);
+      }
+
+      .qa-block p {
+        margin-bottom: 1rem;
+      }
+
+      .qa-block p:last-child {
+        margin-bottom: 0;
+      }
+
+      /* Lists */
+      ul,
+      ol {
+        margin: 1.5rem 0;
+        padding-left: 1.5rem;
+      }
+
+      li {
+        margin-bottom: 0.75rem;
+        position: relative;
+      }
+
+      ul li::marker {
+        color: var(--clean);
+      }
+
+      ol li::marker {
+        color: var(--clean);
+        font-weight: 700;
+      }
+
+      /* Code blocks - Terminal aesthetic */
+      pre {
+        background: var(--bg-panel);
+        border: 1px solid var(--border);
+        border-radius: 0;
+        padding: 0;
+        margin: 2rem 0;
+        overflow: hidden;
+        position: relative;
+      }
+
+      pre::before {
+        content: "TERMINAL";
+        display: block;
+        background: var(--bg-elevated);
+        padding: 0.5rem 1rem;
+        font-size: 0.7rem;
+        color: var(--text-dim);
+        letter-spacing: 0.15em;
+        border-bottom: 1px solid var(--border);
+      }
+
+      pre code {
+        display: block;
+        padding: 1.5rem;
+        overflow-x: auto;
+        font-size: 0.8rem;
+        line-height: 1.6;
+        color: var(--clean);
+      }
+
+      /* Architecture diagram special style */
+      pre.architecture::before {
+        content: "SYSTEM ARCHITECTURE";
+        background: linear-gradient(
+          90deg,
+          var(--bg-elevated),
+          var(--clean-dim)
+        );
+      }
+
+      pre.architecture code {
+        color: var(--text-primary);
+      }
+
+      /* Inline code */
+      code {
+        font-family: "JetBrains Mono", monospace;
+        background: var(--bg-panel);
+        padding: 0.2rem 0.5rem;
+        font-size: 0.9em;
+        color: var(--clean);
+        border: 1px solid var(--border);
+      }
+
+      /* Figures and media */
+      figure {
+        margin: 2.5rem 0;
+        position: relative;
+      }
+
+      figure::before {
+        content: "[ MEDIA LOADED ]";
+        display: block;
+        background: var(--bg-elevated);
+        padding: 0.5rem 1rem;
+        font-size: 0.7rem;
+        color: var(--text-dim);
+        letter-spacing: 0.1em;
+        border: 1px solid var(--border);
+        border-bottom: none;
+      }
+
+      figure img,
+      figure video {
+        width: 100%;
+        display: block;
+        border: 1px solid var(--border);
+        filter: saturate(0.9);
+        transition: filter 0.3s ease;
+      }
+
+      figure img:hover,
+      figure video:hover {
+        filter: saturate(1.1);
+      }
+
+      figcaption {
+        background: var(--bg-panel);
+        padding: 1rem;
+        font-size: 0.85rem;
+        color: var(--text-secondary);
+        border: 1px solid var(--border);
+        border-top: none;
+      }
+
+      figcaption::before {
+        content: "> ";
+        color: var(--text-dim);
+      }
+
+      /* Tweet embed */
+      .tweet-embed {
+        background: var(--bg-panel);
+        border: 1px solid var(--border);
+        margin: 2rem 0;
+        overflow: hidden;
+      }
+
+      .tweet-embed::before {
+        content: "EXTERNAL SOURCE: X.COM";
+        display: block;
+        background: var(--bg-elevated);
+        padding: 0.5rem 1rem;
+        font-size: 0.7rem;
+        color: var(--text-dim);
+        letter-spacing: 0.1em;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .tweet-embed a {
+        display: block;
+      }
+
+      .tweet-embed img {
+        width: 100%;
+        display: block;
+        filter: saturate(0.9);
+        transition: filter 0.3s ease;
+      }
+
+      .tweet-embed img:hover {
+        filter: saturate(1.1);
+      }
+
+      .tweet-caption {
+        padding: 1rem;
+        font-size: 0.85rem;
+        color: var(--text-secondary);
+        border-top: 1px solid var(--border);
+      }
+
+      /* Tables */
+      table {
+        width: 100%;
+        margin: 2rem 0;
+        border-collapse: collapse;
+        font-size: 0.9rem;
+      }
+
+      th,
+      td {
+        padding: 0.75rem 1rem;
+        text-align: left;
+        border: 1px solid var(--border);
+      }
+
+      th {
+        background: var(--bg-elevated);
+        color: var(--clean);
+        font-weight: 500;
+        letter-spacing: 0.05em;
+      }
+
+      td {
+        background: var(--bg-panel);
+      }
+
+      /* Horizontal rule */
+      hr {
+        border: none;
+        height: 1px;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          var(--border),
+          var(--clean),
+          var(--border),
+          transparent
+        );
+        margin: 3rem 0;
+      }
+
+      /* Back link */
+      .back-link {
+        text-align: center;
+        padding: 3rem 0;
+      }
+
+      .back-link a {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 1rem 2rem;
+        border: 1px solid var(--border);
+        background: var(--bg-panel);
+        transition: all 0.3s ease;
+      }
+
+      .back-link a:hover {
+        border-color: var(--clean);
+        background: var(--clean-dim);
+        box-shadow: 0 0 20px var(--clean-dim);
+      }
+
+      .back-link a::before {
+        content: "←";
+        color: var(--clean);
+      }
+
+      .back-link a::after {
+        display: none;
+      }
+
+      /* Spec list */
+      .specs {
+        background: var(--bg-panel);
+        border: 1px solid var(--border);
+        padding: 1.5rem;
+        margin: 1.5rem 0;
+      }
+
+      .specs::before {
+        content: "SYSTEM SPECS";
+        display: block;
+        font-size: 0.7rem;
+        color: var(--text-dim);
+        letter-spacing: 0.15em;
+        margin-bottom: 1rem;
+        padding-bottom: 0.5rem;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .specs ul {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .specs li {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        margin-bottom: 0.5rem;
+        color: var(--text-secondary);
+      }
+
+      .specs li::before {
+        content: "▸";
+        color: var(--clean);
+      }
+
+      /* Reduced motion */
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+
+      /* Mobile adjustments */
+      @media (max-width: 600px) {
+        .container {
+          padding: 0 1rem;
+        }
+
+        .hero {
+          padding: 4rem 0 3rem;
+        }
+
+        .glitch-title {
+          font-size: 1.8rem;
+        }
+
+        .status-bar {
+          flex-direction: column;
+          gap: 0.5rem;
+        }
+
+        pre code {
+          font-size: 0.7rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="vignette"></div>
+
+    <!-- Hero Section -->
+    <header class="hero">
+      <div class="container">
+        <h1 class="glitch-title" data-text="Internet Raincoat">
+          Internet Raincoat
+        </h1>
+        <p class="subtitle">
+          Neural Content Filter that protects you from the Rain of Attention
+          Hijacks
+        </p>
+        <div class="status-bar">
+          <span class="status-item">
+            <span class="status-dot active"></span>
+            FILTER_ACTIVE
+          </span>
+          <span class="status-item">
+            <span class="status-dot active"></span>
+            LLM_CONNECTED
+          </span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Content -->
+    <main class="container">
+      <article class="content">
+        <p>
+          The internet is full of content designed to steal your attention and
+          keep you scrolling endlessly. Even when you visit social media with
+          genuine intent—catching up on world news or staying connected—you're
+          constantly bombarded with content engineered to hijack your focus.
+        </p>
+
+        <p>
+          The idea for Internet Raincoat came from Yacine's post describing
+          Google's Generative UI concept as an "internet condom" that protects
+          you from the web's worst impulses. Internet Raincoat is a
+          proof-of-concept inspired by this idea.
+        </p>
+
+        <!-- Tweet Embed -->
+        <div class="tweet-embed">
+          <a
+            href="https://x.com/yacineMTB/status/1935729019242094803"
+            target="_blank"
+            rel="noopener"
+          >
+            <img
+              src="images/yacine-tweet.png"
+              alt="Tweet by Yacine about the internet condom concept"
+            />
+          </a>
+          <div class="tweet-caption">
+            Source: @yacineMTB — June 19, 2025
+          </div>
+        </div>
+
+        <!-- Demo Video -->
+        <figure>
+          <video controls>
+            <source src="videos/overview.mp4" type="video/mp4" />
+            Your browser does not support the video tag.
+          </video>
+          <figcaption>Internet Raincoat demo — real-time content filtering in action</figcaption>
+        </figure>
+
+        <p>
+          Internet Raincoat is a Chrome extension that uses an LLM to classify
+          and block webpage content in real-time. It runs asynchronously in the
+          background without disrupting your browsing. Tested on Google, X, and
+          YouTube—and since it's LLM-powered, you can customize your own
+          blocking rules through prompting.
+        </p>
+
+        <div class="qa-block">
+          <p>
+            <strong
+              >Q: How is this different from AI browser agents like Atlas from
+              OpenAI or Comet from Perplexity?</strong
+            >
+          </p>
+          <p>
+            A: Internet Raincoat is not an agent. It's a thin layer between your
+            browser and you. AI browsers could potentially do what Internet
+            Raincoat does, but smaller, focused software is always easier to
+            maintain and customize.
+          </p>
+        </div>
+
+        <div class="qa-block">
+          <p>
+            <strong>Q: Is this better than simple keyword filtering?</strong>
+          </p>
+          <p>
+            A: LLMs can understand nuance, slang, context, and subtle cues that
+            word filters miss. You can also set up your own rules to teach the
+            LLM what to block. Using VLM also allows you to check contents
+            visually which traditional filter misses. Plus, this works
+            complementarily with existing keyword-based filters on YouTube or X.
+          </p>
+        </div>
+
+        <h2>Architecture</h2>
+
+        <p><strong>How it works:</strong></p>
+        <ol>
+          <li>
+            <strong>Content Script</strong> observes the webpage DOM for new
+            content (posts, videos, comments)
+          </li>
+          <li>Extracts text and images from content blocks</li>
+          <li>
+            Sends content to the <strong>Background Worker</strong>, which calls
+            the LLM API
+          </li>
+          <li>
+            LLM returns "0" (allow) or "1" (block) for each piece of content.
+            LLM returns only 1 token (0 or 1) for each request so it's super
+            fast
+          </li>
+          <li>
+            Content Script applies masks or removes blocked content from the
+            page
+          </li>
+        </ol>
+
+        <pre class="architecture"><code>┌────────────────────────────────────────────────────┐
+│                   CHROME BROWSER                   │
+│                                                    │
+│  ┌───────────────────────────────────────────────┐ │   ┌──────────────────────┐
+│  │           INTERNET RAINCOAT EXTENSION         │ │   │   LLM API BACKEND    │
+│  │                                               │ │   │                      │
+│  │  ┌─────────────┐       ┌────────────────────┐ │ │   │  • Local LLM Server  │
+│  │  │   POPUP     │       │  BACKGROUND WORKER ├─┼─┼───┤    (Parallax)        │
+│  │  │  Settings   │       │                    │ │ │   │                      │
+│  │  │  & Config   │       │  • LLM API calls   │ │ │   └──────────────────────┘
+│  │  └──────┬──────┘       │  • Concurrency     │ │ │
+│  │         │              │  • Streaming       │ │ │
+│  │         ▼              └────────────────────┘ │ │
+│  │  ┌────────────────────┐              │        │ │
+│  │  │chrome.storage.local│              │        │ │
+│  │  │                    │              │        │ │
+│  │  └────────────────────┘              │        │ │
+│  │                                      │        │ │   ┌──────────────────────┐
+│  │  ┌───────────────────────────────────│──────┐ │ │   │     WEB PAGE         │
+│  │  │              CONTENT SCRIPT       │      │ │ │   │                      │
+│  │  │                                   │      │ │ │   │  • Texts             │
+│  │  │  1. Observe    2. Extract     3. Send    │─┼─│───│  • Images            │
+│  │  │     mutations ──► content ──► to LLM     │ │ │   │  • Comments          │
+│  │  │                                          │ │ │   │  • Search results    │
+│  │  │  4. Apply masks                          │ │ │   │                      │
+│  │  └──────────────────────────────────────────┘ │ │   └──────────────────────┘
+│  └───────────────────────────────────────────────┘ │
+└────────────────────────────────────────────────────┘</code></pre>
+
+        <h2>Privacy and Security</h2>
+
+        <p>
+          One important aspect of this extension is privacy. I believe each
+          person should host their own local LLM so that your browsing data does
+          not get sent to big corporations through their APIs.
+        </p>
+
+        <p>
+          I used Parallax for my
+          <a
+            href="https://github.com/Yusuke710/internet-raincoat-0.01?tab=readme-ov-file#configure"
+            target="_blank"
+            rel="noopener"
+            >local LLM setup</a
+          >
+          for its simple deployment and speed. Parallax works quite well on
+          Apple Silicon since it uses MLX. The tokens-per-second is even
+          comparable to Ollama. Furthermore, you can even connect multiple
+          devices to host larger models. However, for this application which
+          prioritizes speed above all else, I avoided multi-device setups to
+          eliminate communication overhead.
+        </p>
+
+        <h3>Comparison: API Model vs Local Model</h3>
+
+        <div class="specs">
+          <ul>
+            <li>MacBook Air</li>
+            <li>Apple M2 chip</li>
+            <li>16GB Memory</li>
+          </ul>
+        </div>
+
+        <!-- Comparison Video -->
+        <figure>
+          <video controls>
+            <source src="videos/compare_gemini_qwen.mp4" type="video/mp4" />
+            <source src="videos/compare_gemini_qwen.mov" type="video/quicktime" />
+            Your browser does not support the video tag.
+          </video>
+          <figcaption>
+            Gemini-2.5-Flash on OpenRouter (left) vs Qwen 1.5B Instruct running
+            locally (right) on a simple Google search task. Gemini processed all
+            the search results in about 2 seconds, while Qwen took 4-5 seconds
+            to filter and remove the blocked content from the page.
+          </figcaption>
+        </figure>
+
+        <h2>Limitations and Future Work</h2>
+
+        <ol>
+          <li>
+            <p>
+              <strong>Heavy dependence on DOM structure.</strong> The extension
+              relies on parsing the DOM to identify and extract content blocks,
+              which means constantly tracking how each website structures its
+              HTML. This creates two major challenges:
+            </p>
+            <ul>
+              <li>
+                <strong>High maintenance cost:</strong> Platforms like X or
+                YouTube can change their DOM structure at any time—renaming
+                class names, restructuring elements, or updating their frontend
+                framework. When this happens, the extension breaks until
+                selectors are updated.
+              </li>
+              <li>
+                <strong>Poor scalability:</strong> Each website requires its own
+                set of DOM selectors. Supporting a new platform means manually
+                identifying the specific elements for posts, comments,
+                thumbnails, etc. This doesn't scale well.
+              </li>
+            </ul>
+            <p>
+              Bypassing the DOM entirely would require detecting everything on
+              the page visually (images, videos, pixel positions) and overlaying
+              a modified view. That's closer to Cluey's overlaying approach or
+              generative UI territory and requires more model intelligence and
+              speed.
+            </p>
+          </li>
+          <li>
+            <p>
+              <strong>Issues that will resolve as models improve:</strong>
+            </p>
+            <ul>
+              <li>
+                <strong>Speed:</strong> Smaller and more capable models will
+                emerge, and software stack to serve these smaller model and
+                hardware will continue to evolve.
+              </li>
+              <li>
+                <strong>Accuracy:</strong> With proper evaluation, you can
+                optimize your prompts. As models improve, they get better at
+                handling multiple languages, nuance and slang.
+              </li>
+            </ul>
+          </li>
+        </ol>
+
+        <hr />
+
+        <nav class="back-link">
+          <a href="../index.html">Back to Portfolio</a>
+        </nav>
+      </article>
+    </main>
+  </body>
+</html>
