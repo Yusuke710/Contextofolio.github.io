@@ -135,10 +135,23 @@
 
           <p></p>
 
-          <!-- Demo Video Placeholder -->
-          <div class="placeholder-box">
-            <p>Demo video/GIF placeholder</p>
-          </div>
+          <!-- Demo Video -->
+          <figure style="margin: 1.5rem 0">
+            <video controls style="width: 100%; border-radius: 8px">
+              <source src="videos/overview.mp4" type="video/mp4" />
+              Your browser does not support the video tag.
+            </video>
+            <figcaption
+              style="
+                text-align: center;
+                margin-top: 0.5rem;
+                font-size: 0.9rem;
+                color: #657786;
+              "
+            >
+              Internet Raincoat demo
+            </figcaption>
+          </figure>
 
           <p>
             Internet Raincoat is a Chrome extension that uses an LLM to classify
@@ -150,8 +163,8 @@
 
           <p>
             <strong
-              >Q: How is this different from AI browser agents like Operator
-              from OpenAI or Comet from Perplexity?</strong
+              >Q: How is this different from AI browser agents like Atlas from
+              OpenAI or Comet from Perplexity?</strong
             >
           </p>
           <p>
@@ -252,7 +265,7 @@
             eliminate communication overhead.
           </p>
 
-          <h3>Comparison: Local Model vs. Fast Frontier Model</h3>
+          <h3>Comparison: API Model vs Local Model</h3>
 
           <p><strong>My machine specs:</strong></p>
           <ul>
@@ -261,10 +274,31 @@
             <li>16GB Memory</li>
           </ul>
 
-          <!-- Comparison Screenshots Placeholder -->
-          <div class="placeholder-box">
-            <p>Latency and Accuracy comparison screenshots placeholder</p>
-          </div>
+          <!-- Comparison Video -->
+          <figure style="margin: 1.5rem 0">
+            <video controls style="width: 100%; border-radius: 8px">
+              <source
+                src="videos/compare_gemini_qwen.mp4"
+                type="video/quicktime"
+              />
+              <source src="videos/compare_gemini_qwen.mov" type="video/mp4" />
+              Your browser does not support the video tag.
+            </video>
+            <figcaption
+              style="
+                text-align: center;
+                margin-top: 0.5rem;
+                font-size: 0.9rem;
+                color: #657786;
+              "
+            >
+              Gemini-2.5-Flash on OpenRouter (left) vs Qwen 1.5B Instruct
+              running locally (right) on a simple Google search task. Gemini
+              processed all the search results in about 2 seconds, while Qwen
+              took 4-5 seconds to filter and remove the blocked content from the
+              page.
+            </figcaption>
+          </figure>
 
           <h2>Limitations and Future Work</h2>
 

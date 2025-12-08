@@ -13,9 +13,12 @@ header:
 
 about:
   mainHeading: Yusuke Miyashita
-  subHeading: I explore AI through research in language, robotics, and simulation!!
-  content: >
-    I am an AI Researcher and Engineer passionate about innovation. I graduated from Monash University with a Bachelor's degree in Engineering and Economics and I have been exploring the applications of AI in different fields such as language, robots and simulation. I occasionally publish research papers and develop open-source applications. 
+  subHeading:
+  content: |
+    • AI Engineer passionate about innovation
+    • Studied Robotics and Economics in Monash University, Australia
+    • Interest in LLM agents, Robotics, Mathematics
+    • Occasionally publish research papers and develop open-source applications
   image:
     src: "./assets/jpeg/yusuke.jpg"
     alt: "Yusuke Miyashita"
@@ -26,11 +29,11 @@ projectsSection:
 projects:
   - sectionID: project_8
     sectionClass: project-bg-2
-    imgSrc: ./assets/png/placeholder.png
+    imgSrc: ./assets/png/Internet_Raincoat.png
     imgAlt: Blog Screenshot
-    title: "Simple Blog Template: A Minimal Blog Post Format"
+    title: "Internet Raincoat: Neural Content Filter that protects you from the Rain of Attention Hijacks"
     description: >
-      A clean, minimal blog post template designed for casual writing. Unlike rigid academic formats, this template lets you write naturally with just paragraphs, optional images, and headings when needed. Built with Bulma CSS for a responsive, modern look.
+      Internet Raincoat is essentially a Neural content filter that reads DOM of websites, LLM classifies ALLOW or BLOCK, then reconstructs the webpage with the blocked contents removed.
     link:
       text: Read Blog
       href: ./blog/post-1.html
@@ -41,7 +44,7 @@ projects:
     title: "LLM as HPC Expert: Extending RAG Architecture for HPC Data"
     description: >
       Our system integrates Hypothetical Command Embeddings (HyCE) into RAG. This approach retrieves command descriptions based on user queries, executes the appropriate commands, and integrates the resulting output into the LLM’s context. This delivers precise, HPC-specific answers efficiently.
-    link: 
+    link:
       text: Project Page
       href: https://yusuke710.github.io/hyce.github.io/
   - sectionID: project_6
@@ -51,7 +54,7 @@ projects:
     title: "nanoPerplexityAI: The simplest open-source implementation of perplexity.ai"
     description: >
       The simplest and most intuitive open-source implementation of an open source perplexity.ai, a large language model(LLM) service which cites information from Google. No fancy GUI or LLM agents are involved, just 100 lines of python code.
-    link: 
+    link:
       text: Code
       href: https://github.com/Yusuke710/nanoPerplexityAI
   - sectionID: project_5
@@ -61,7 +64,7 @@ projects:
     title: Can Private LLM Agents Synthesize Household Energy Consumption Data?
     description: >
       During the internship at CSIRO in 2023 summer, our team investigated the capability of LLM in simulating household electricity data.
-    link: 
+    link:
       text: Read Blog
       href: https://link.growkudos.com/1emgdadq4u8
   - sectionID: project_4
@@ -71,7 +74,7 @@ projects:
     title: Merit Prize for Cluster Competition at SuperComputing Asia 2024
     description: >
       As part of Monash DeepNueron, we participated in the cluster competition which involved distributed inference of earth-system simulation components (HPC) for weather studies 🌦️, and the multilingual language model(bloom) similar to ChatGPT.
-    link: 
+    link:
       text: Blog Post
       href: https://medium.com/@media.deepneuron/2023-apac-hpc-ai-competition-fc8689acdfe3
   - sectionID: project_3
@@ -81,7 +84,7 @@ projects:
     title: "ROSO: Improving Robotic Policy Inference via Synthetic Observations"
     description: >
       Featuring my final year project at Monash University, our research proposes the use of Generative AI to enhance zero-shot performance in robotic systems.
-    link: 
+    link:
       text: Project Page
       href: https://yusuke710.github.io/roso.github.io/
   - sectionID: project_2
@@ -91,7 +94,7 @@ projects:
     title: Paraview 3D particle Visualiser
     description: >
       At Japanese startup company, DeepFlow, I developed Open-Source Software that enables the creation of high-quality, detailed 3D visualizations/animations for data from material science and physics simulation.
-    link: 
+    link:
       text: Youtube Video
       href: https://www.youtube.com/watch?v=JgkmHP0jZgk
   - sectionID: project_1
@@ -101,7 +104,7 @@ projects:
     title: Economics Video with 3B1B Style
     description: >
       This video explains the introductory Consumer Theory in Mathematical Economics, specifically the "Existence of a Utility Function representing Preference Relation."
-    link: 
+    link:
       text: Youtube Video
       href: https://www.youtube.com/watch?v=tCaYM52Cq2c
 
@@ -112,7 +115,7 @@ quiz:
   play_contextofolio: True
 
 footer:
-  description: "" 
+  description: ""
   portofolio_link: "Check out the  Github project to build your own Portofolio!"
   socialLinks:
     - href: "https://www.linkedin.com/in/yusuke-miyashita-79a3771a5/"
@@ -129,7 +132,7 @@ publications:
   subheading:
   conferences:
     - title: "Miyashita, Y., Gahtidis, D., La, C., Rabinowicz, J., & Leitner, J. (2023). ROSO: Improving Robotic Policy Inference via Synthetic Observations. In A. Tompkins, & S. Abpeikar (Eds.), Australasian Conference on Robotics and Automation, ACRA 2023 (Australasian Conference on Robotics and Automation, ACRA). Australian Robotics and Automation Association (ARAA)."
-      link: "https://ssl.linklings.net/conferences/acra/acra2023_proceedings/views/includes/files/pap145s2.pdf" 
+      link: "https://ssl.linklings.net/conferences/acra/acra2023_proceedings/views/includes/files/pap145s2.pdf"
       award: "Best Student Paper Nomination"
 
   workshops:
