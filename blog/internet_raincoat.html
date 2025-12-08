@@ -639,7 +639,7 @@
       }
 
       .specs::before {
-        content: "SYSTEM SPECS";
+        content: "My Machine";
         display: block;
         font-size: 0.7rem;
         color: var(--text-dim);
@@ -736,14 +736,13 @@
         <p>
           The internet is full of content designed to steal your attention and
           keep you scrolling endlessly. Even when you visit social media with
-          genuine intent—catching up on world news or staying connected—you're
-          constantly bombarded with content engineered to hijack your focus.
+          genuine intent such as catching up with latest acedemic research.
         </p>
 
         <p>
           The idea for Internet Raincoat came from Yacine's post describing
           Google's Generative UI concept as an "internet condom" that protects
-          you from the web's worst impulses. Internet Raincoat is a
+          you from the dopamin addiction. Internet Raincoat is a
           proof-of-concept inspired by this idea.
         </p>
 
@@ -759,9 +758,7 @@
               alt="Tweet by Yacine about the internet condom concept"
             />
           </a>
-          <div class="tweet-caption">
-            Source: @yacineMTB — June 19, 2025
-          </div>
+          <div class="tweet-caption">Source: @yacineMTB — June 19, 2025</div>
         </div>
 
         <!-- Demo Video -->
@@ -770,14 +767,16 @@
             <source src="videos/overview.mp4" type="video/mp4" />
             Your browser does not support the video tag.
           </video>
-          <figcaption>Internet Raincoat demo — real-time content filtering in action</figcaption>
+          <figcaption>
+            Internet Raincoat demo: real-time content filtering in action
+          </figcaption>
         </figure>
 
         <p>
           Internet Raincoat is a Chrome extension that uses an LLM to classify
           and block webpage content in real-time. It runs asynchronously in the
           background without disrupting your browsing. Tested on Google, X, and
-          YouTube—and since it's LLM-powered, you can customize your own
+          YouTube and since it's LLM-powered, you can customize your own
           blocking rules through prompting.
         </p>
 
@@ -833,7 +832,9 @@
           </li>
         </ol>
 
-        <pre class="architecture"><code>┌────────────────────────────────────────────────────┐
+        <pre
+          class="architecture"
+        ><code>┌────────────────────────────────────────────────────┐
 │                   CHROME BROWSER                   │
 │                                                    │
 │  ┌───────────────────────────────────────────────┐ │   ┌──────────────────────┐
@@ -873,7 +874,7 @@
         <p>
           I used Parallax for my
           <a
-            href="https://github.com/Yusuke710/internet-raincoat-0.01?tab=readme-ov-file#configure"
+            href="https://github.com/GradientHQ/parallax"
             target="_blank"
             rel="noopener"
             >local LLM setup</a
@@ -900,12 +901,16 @@
         <figure>
           <video controls>
             <source src="videos/compare_gemini_qwen.mp4" type="video/mp4" />
-            <source src="videos/compare_gemini_qwen.mov" type="video/quicktime" />
+            <source
+              src="videos/compare_gemini_qwen.mov"
+              type="video/quicktime"
+            />
             Your browser does not support the video tag.
           </video>
           <figcaption>
             Gemini-2.5-Flash on OpenRouter (left) vs Qwen 1.5B Instruct running
-            locally (right) on a simple Google search task. Gemini processed all
+            locally on Parallax(right) on a simple Google search task. Blocked
+            contents are removed form the search result. Gemini processed all
             the search results in about 2 seconds, while Qwen took 4-5 seconds
             to filter and remove the blocked content from the page.
           </figcaption>
