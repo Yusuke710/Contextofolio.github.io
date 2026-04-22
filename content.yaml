@@ -27,16 +27,6 @@ projectsSection:
   mainHeading: Projects
   subHeading: Explore my work and contributions
 projects:
-  - sectionID: project_8
-    sectionClass: project-bg-2
-    imgSrc: ./assets/png/Internet_Raincoat.png
-    imgAlt: Blog Screenshot
-    title: "Internet Raincoat: Neural Content Filter that protects you from the Rain of Attention Hijacks"
-    description: >
-      Internet Raincoat is essentially a Neural content filter that reads DOM of websites, LLM classifies ALLOW or BLOCK, then reconstructs the webpage with the blocked contents removed.
-    link:
-      text: Read Blog
-      href: ./blog/internet_raincoat.html
   - sectionID: project_7
     sectionClass: project-bg-1
     imgSrc: ./assets/png/rag_overview.png

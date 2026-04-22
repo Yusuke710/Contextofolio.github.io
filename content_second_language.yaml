@@ -27,16 +27,6 @@ projectsSection:
   mainHeading: Projects
   subHeading: Explore my work and contributions
 projects:
-  - sectionID: project_8
-    sectionClass: project-bg-2
-    imgSrc: ./assets/png/Internet_Raincoat.png
-    imgAlt: Blog Screenshot
-    title: "Internet Raincoat: ニューラルコンテンツフィルターでドーパミン中毒に対抗する！"
-    description: >
-      Internet Raincoatは、WebサイトのDOMを読み取り、LLMがALLOWまたはBLOCKに分類し、ブロックされたコンテンツを除去してWebページを再構築します。
-    link:
-      text: Read Blog
-      href: ./blog/internet_raincoat.html
   - sectionID: project_7
     sectionClass: project-bg-1
     imgSrc: ./assets/png/rag_overview.png
